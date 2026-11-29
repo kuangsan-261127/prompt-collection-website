@@ -246,6 +246,19 @@ footer .fcats{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
   .card,.sheet{animation:none}
   *{transition:none!important}
 }
+
+/* detail polish round 2 (synced with Space) */
+.media::before{content:'';position:absolute;inset:0;background:linear-gradient(100deg,#efe6d8 40%,#faf3e3 50%,#efe6d8 60%);background-size:200% 100%;opacity:0;pointer-events:none;animation:phFade .3s ease .28s forwards,phShim 1.4s linear .28s infinite}
+@keyframes phFade{to{opacity:1}}
+@keyframes phShim{from{background-position:120% 0}to{background-position:-80% 0}}
+@media (prefers-reduced-motion:reduce){.media::before{animation:none;opacity:1}}
+.catbar{transition:box-shadow .3s}
+.catbar.stuck{box-shadow:0 12px 24px -14px rgba(63,58,58,.45)}
+pre{overflow-wrap:anywhere}
+.no-badge,.chip .n,.cfoot,#d-meta,#d-count,.ftag{font-variant-numeric:tabular-nums}
+.copied{background:linear-gradient(135deg,#f43f5e,#e11d48)!important;color:#fff!important;border-color:#e11d48!important}
+.empty p{margin:0 0 6px}
+.empty .clearbtn{margin-top:12px}
 </style>
 </head>
 <body>
@@ -272,13 +285,13 @@ footer .fcats{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
       <button data-media="video">视频</button>
     </div>
     <div class="sortwrap">
-      <button class="sortbtn" id="sort-btn" type="button" aria-haspopup="true"><span id="sort-label">排序 · 编号正序</span><span aria-hidden="true">▾</span></button>
+      <button class="sortbtn" id="sort-btn" type="button" aria-haspopup="menu" aria-expanded="false"><span id="sort-label">排序 · 编号正序</span><span aria-hidden="true">▾</span></button>
       <div class="sortmenu" id="sort-menu" role="menu" aria-label="排序">
-        <button data-sort="asc" class="on" type="button">编号正序<span class="ck">✓</span></button>
-        <button data-sort="desc" type="button">编号倒序<span class="ck">✓</span></button>
-        <button data-sort="newest" type="button">最新优先<span class="ck">✓</span></button>
-        <button data-sort="popular" type="button">最常复制<span class="ck">✓</span></button>
-        <button data-sort="random" type="button">随机排序<span class="ck">✓</span></button>
+        <button data-sort="asc" class="on" type="button" role="menuitemradio" aria-checked="true">编号正序<span class="ck">✓</span></button>
+        <button data-sort="desc" type="button" role="menuitemradio" aria-checked="false">编号倒序<span class="ck">✓</span></button>
+        <button data-sort="newest" type="button" role="menuitemradio" aria-checked="false">最新优先<span class="ck">✓</span></button>
+        <button data-sort="popular" type="button" role="menuitemradio" aria-checked="false">最常复制<span class="ck">✓</span></button>
+        <button data-sort="random" type="button" role="menuitemradio" aria-checked="false">随机排序<span class="ck">✓</span></button>
       </div>
     </div>
     <button class="chip" id="filter-btn" type="button">筛选 <span class="badge-dot" id="filter-badge">0</span></button>
@@ -435,7 +448,7 @@ function cardHTML(p,i){
   var ex=(p.prompt||p.promptZh||'').replace(/\s+/g,' ').trim();
   var foot='';
   if(effCopy(p)>0)foot+='<span>已复制 '+effCopy(p)+' 次</span>';
-  return '<article class="card" data-id="'+p.id+'" style="--d:'+(Math.min(i,14)*30)+'ms">'
+  return '<article class="card" tabindex="-1" data-id="'+p.id+'" style="--d:'+(Math.min(i,14)*30)+'ms">'
     +'<div class="media"><img loading="lazy" src="'+cover(p)+'" alt="'+esc(p.title)+'">'
     +'<span class="no-badge"><span class="dot" style="background:'+catColor(p.category)+'"></span>No.'+pad3(noOf(p))+'</span>'
     +(p.type==='video'?'<span class="vid-badge">▶ 视频</span>':'')
@@ -475,7 +488,7 @@ function render(){
   $('#density').textContent=density==='small'?'大图 · 2列':'小图 · 3列';
   $('#shuffle').style.display=S.sort==='random'?'':'none';
   var slel=$('#sort-label'); if(slel)slel.textContent='排序 · '+SORT_LABELS[S.sort];
-  Array.prototype.forEach.call(document.querySelectorAll('#sort-menu [data-sort]'),function(x){x.classList.toggle('on',x.getAttribute('data-sort')===S.sort)});
+  Array.prototype.forEach.call(document.querySelectorAll('#sort-menu [data-sort]'),function(x){var on=x.getAttribute('data-sort')===S.sort;x.classList.toggle('on',on);x.setAttribute('aria-checked',on?'true':'false')});
   var badge=(S.tags.size+(S.favOnly?1:0));
   var bd=$('#filter-badge'); bd.textContent=badge; bd.classList.toggle('show',badge>0);
   var list=filtered();
@@ -486,10 +499,16 @@ function render(){
   }else{
     cl.style.display=''; cl.textContent='共 '+list.length+' 件作品';
   }
-  content.innerHTML=list.length?('<div class="grid">'+list.map(function(p,i){return cardHTML(p,i)}).join('')+'</div>'):'<div class="empty">没有符合条件的作品</div>';
+  content.innerHTML=list.length?('<div class="grid">'+list.map(function(p,i){return cardHTML(p,i)}).join('')+'</div>'):'<div class="empty"><p>没有符合条件的作品</p><p style="font-size:12.5px">换个关键词，或清除筛选再看看</p><button class="chip" id="empty-clear" type="button">清除筛选</button></div>';
+}
+function clearAllFilters(){
+  S.q='';S.cat='全部';S.media='all';S.sort='asc';S.tags=new Set();S.favOnly=false;
+  searchEl.value='';$('#search-clear').classList.remove('show');
+  Array.prototype.forEach.call($('#media-seg').children,function(x){x.classList.toggle('on',x.getAttribute('data-media')==='all')});
+  render();
 }
 /* ---------- detail ---------- */
-var overlay=$('#overlay'),curId=null,fromRandom=false;
+var overlay=$('#overlay'),curId=null,fromRandom=false,lastTriggerId=null;
 function othersOf(p){
   var m=/同帖其他图：([^\n]+)/.exec(p.notes||'');
   if(!m)return[];
@@ -497,6 +516,7 @@ function othersOf(p){
 }
 function openDetail(id,rand){
   var p=byId[id]; if(!p)return;
+  if(!overlay.classList.contains('open'))lastTriggerId=id;
   curId=id; fromRandom=!!rand;
   recentIds=[id].concat(recentIds.filter(function(x){return x!==id})).slice(0,12);
   save('pg_recent',recentIds); renderRecent();
@@ -525,9 +545,10 @@ function openDetail(id,rand){
   else sw.style.display='none';
   overlay.classList.add('open');
   document.body.style.overflow='hidden';
+  setTimeout(function(){var cb=$('#d-close');if(cb)cb.focus()},60);
   try{history.replaceState(null,'','#w-'+id)}catch(e){}
 }
-function closeDetail(){overlay.classList.remove('open');document.body.style.overflow='';curId=null;try{history.replaceState(null,'',' ')}catch(e){}}
+function closeDetail(){overlay.classList.remove('open');document.body.style.overflow='';curId=null;try{history.replaceState(null,'',' ')}catch(e){}if(lastTriggerId!=null){var el=content.querySelector('.card[data-id="'+lastTriggerId+'"]');lastTriggerId=null;if(el&&el.focus)el.focus({preventScroll:true})}}
 function stepDetail(d){
   var idx=currentList.findIndex(function(x){return x.id===curId});
   var n=idx+d; if(n<0||n>=currentList.length)return;
@@ -542,6 +563,14 @@ function doCopy(text,msg){
     try{document.execCommand('copy');done()}catch(e){toast('复制失败，请长按提示词手动复制')}
     document.body.removeChild(ta);
   }
+}
+var copiedTimers={};
+function markCopied(btn){
+  if(!btn)return;
+  if(!btn.getAttribute('data-orig'))btn.setAttribute('data-orig',btn.textContent);
+  btn.textContent='已复制 ✓'; btn.classList.add('copied');
+  clearTimeout(copiedTimers[btn.id]);
+  copiedTimers[btn.id]=setTimeout(function(){btn.textContent=btn.getAttribute('data-orig');btn.classList.remove('copied')},1600);
 }
 function copyPrompt(){
   var p=byId[curId]; if(!p)return;
@@ -559,6 +588,7 @@ function toast(msg){
 }
 /* ---------- events ---------- */
 content.addEventListener('click',function(e){
+  if(e.target.closest('#empty-clear')){clearAllFilters();return}
   var fb=e.target.closest('[data-fav]');
   if(fb){e.stopPropagation();toggleFav(parseInt(fb.getAttribute('data-fav'),10));return}
   var card=e.target.closest('[data-id]');
@@ -576,6 +606,8 @@ function toggleFav(id){
 catbar.addEventListener('click',function(e){
   var b=e.target.closest('[data-cat]'); if(!b)return;
   S.cat=b.getAttribute('data-cat'); render();
+  var nb=catbar.querySelector('[data-cat="'+S.cat+'"]');
+  if(nb&&nb.scrollIntoView)nb.scrollIntoView({block:'nearest',inline:'nearest'});
 });
 $('#media-seg').addEventListener('click',function(e){
   var b=e.target.closest('[data-media]'); if(!b)return;
@@ -594,14 +626,15 @@ $('#search-clear').addEventListener('click',function(){
 });
 var SORT_LABELS={asc:'编号正序',desc:'编号倒序',newest:'最新优先',popular:'最常复制',random:'随机排序'};
 var sortMenuEl=$('#sort-menu');
-$('#sort-btn').addEventListener('click',function(e){e.stopPropagation();sortMenuEl.classList.toggle('open')});
+$('#sort-btn').addEventListener('click',function(e){e.stopPropagation();var open=sortMenuEl.classList.toggle('open');this.setAttribute('aria-expanded',open?'true':'false')});
 sortMenuEl.addEventListener('click',function(e){
   var b=e.target.closest('[data-sort]'); if(!b)return;
   S.sort=b.getAttribute('data-sort');
   sortMenuEl.classList.remove('open');
+  var sb=$('#sort-btn'); sb.setAttribute('aria-expanded','false'); sb.focus();
   render();
 });
-document.addEventListener('click',function(e){if(!e.target.closest('.sortwrap'))sortMenuEl.classList.remove('open')});
+document.addEventListener('click',function(e){if(!e.target.closest('.sortwrap')){sortMenuEl.classList.remove('open');$('#sort-btn').setAttribute('aria-expanded','false')}});
 $('#shuffle').addEventListener('click',function(){S.seed=Math.floor(Math.random()*1e9);render()});
 $('#density').addEventListener('click',function(){
   density=density==='small'?'large':'small'; save('pg_density',density); render();
@@ -615,10 +648,10 @@ $('#d-close').addEventListener('click',closeDetail);
 overlay.addEventListener('click',function(e){if(e.target===overlay)closeDetail()});
 $('#d-prev').addEventListener('click',function(){stepDetail(-1)});
 $('#d-next').addEventListener('click',function(){stepDetail(1)});
-$('#d-copy').addEventListener('click',copyPrompt);
-$('#d-copy-pill').addEventListener('click',copyPrompt);
-$('#d-copy-zh').addEventListener('click',function(){var p=byId[curId];if(p)doCopy(p.promptZh||'','已复制中文释义')});
-$('#d-copy-neg').addEventListener('click',function(){var p=byId[curId];if(p)doCopy(p.negativePrompt||'','已复制负向提示词')});
+$('#d-copy').addEventListener('click',function(){copyPrompt();markCopied(this)});
+$('#d-copy-pill').addEventListener('click',function(){copyPrompt();markCopied(this)});
+$('#d-copy-zh').addEventListener('click',function(){var p=byId[curId];if(p){doCopy(p.promptZh||'','已复制中文释义');markCopied(this)}});
+$('#d-copy-neg').addEventListener('click',function(){var p=byId[curId];if(p){doCopy(p.negativePrompt||'','已复制负向提示词');markCopied(this)}});
 $('#d-fav').addEventListener('click',function(){if(curId!=null)toggleFav(curId)});
 $('#d-again').addEventListener('click',function(){
   var list=filtered(); if(list.length<2)return;
@@ -680,7 +713,11 @@ $('#f-apply').addEventListener('click',function(){
 });
 /* misc */
 document.addEventListener('keydown',function(e){
-  if(e.key==='Escape'){if(foverlay.classList.contains('open'))closeFilter();else if(overlay.classList.contains('open'))closeDetail()}
+  if(e.key==='Escape'){
+    if(sortMenuEl.classList.contains('open')){sortMenuEl.classList.remove('open');var sb2=$('#sort-btn');sb2.setAttribute('aria-expanded','false');sb2.focus()}
+    else if(foverlay.classList.contains('open'))closeFilter();
+    else if(overlay.classList.contains('open'))closeDetail();
+  }
   if(overlay.classList.contains('open')){
     if(e.key==='ArrowLeft')stepDetail(-1);
     if(e.key==='ArrowRight')stepDetail(1);
