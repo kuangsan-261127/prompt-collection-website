@@ -252,12 +252,12 @@ footer .fcats{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
       <button data-media="image">图片</button>
       <button data-media="video">视频</button>
     </div>
-    <select class="pill" id="sort">
-      <option value="default">默认排序</option>
-      <option value="newest">最新优先</option>
-      <option value="popular">最常复制</option>
-      <option value="random">随机</option>
-    </select>
+    <div class="seg" id="sort-seg" role="group" aria-label="排序">
+      <button data-sort="default" class="on" type="button">默认</button>
+      <button data-sort="newest" type="button">最新</button>
+      <button data-sort="popular" type="button">最常复制</button>
+      <button data-sort="random" type="button">随机</button>
+    </div>
     <button class="chip" id="filter-btn" type="button">筛选 <span class="badge-dot" id="filter-badge">0</span></button>
     <button class="chip" id="density" type="button">小图 · 3列</button>
     <span class="spacer"></span>
@@ -580,7 +580,12 @@ searchEl.addEventListener('input',function(){
 $('#search-clear').addEventListener('click',function(){
   searchEl.value='';S.q='';this.classList.remove('show');render();searchEl.focus();
 });
-$('#sort').addEventListener('change',function(){S.sort=this.value;render()});
+$('#sort-seg').addEventListener('click',function(e){
+  var b=e.target.closest('[data-sort]'); if(!b)return;
+  S.sort=b.getAttribute('data-sort');
+  Array.prototype.forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});
+  render();
+});
 $('#shuffle').addEventListener('click',function(){S.seed=Math.floor(Math.random()*1e9);render()});
 $('#density').addEventListener('click',function(){
   density=density==='small'?'large':'small'; save('pg_density',density); render();
