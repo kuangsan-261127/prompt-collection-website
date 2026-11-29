@@ -156,7 +156,6 @@ select.pill{
 }
 .excerpt{font-size:12.5px;opacity:.62;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all}
 .cfoot{margin-top:auto;font-size:11.5px;opacity:.75;display:flex;gap:10px}
-.cfoot .favlab{color:var(--rose);font-weight:700}
 .empty{padding:60px 0;text-align:center;opacity:.6;font-size:14px}
 /* footer */
 footer{margin-top:36px;border-top:2px dashed rgba(63,58,58,.3);padding-top:14px;font-size:12px;opacity:.75;line-height:1.9}
@@ -435,7 +434,6 @@ var currentList=[];
 function cardHTML(p,i){
   var ex=(p.prompt||p.promptZh||'').replace(/\s+/g,' ').trim();
   var foot='';
-  if(isFav(p))foot+='<span class="favlab">★ 已收藏</span>';
   if(effCopy(p)>0)foot+='<span>已复制 '+effCopy(p)+' 次</span>';
   return '<article class="card" data-id="'+p.id+'" style="--d:'+(Math.min(i,14)*30)+'ms">'
     +'<div class="media"><img loading="lazy" src="'+cover(p)+'" alt="'+esc(p.title)+'">'
@@ -505,7 +503,7 @@ function openDetail(id,rand){
   $('#d-img').src=cover(p); $('#d-img').alt=p.title;
   $('#d-blur').src=cover(p);
   $('#d-title').textContent=p.title;
-  $('#d-meta').textContent='No.'+pad3(noOf(p))+' · '+p.category+' · '+(p.type==='video'?'视频':'图片')+(p.model?' · '+p.model:'')+' · 已复制 '+effCopy(p)+' 次'+(isFav(p)?' · ★ 已收藏':'');
+  $('#d-meta').textContent='No.'+pad3(noOf(p))+' · '+p.category+' · '+(p.type==='video'?'视频':'图片')+(p.model?' · '+p.model:'')+' · 已复制 '+effCopy(p)+' 次';
   $('#d-tags').innerHTML=tagsOf(p).map(function(t){return '<button class="tagchip" data-tag="'+esc(t)+'" type="button">'+esc(t)+'</button>'}).join('');
   $('#d-prompt').textContent=p.prompt||'';
   var zb=$('#d-zh-box'); if(p.promptZh){zb.style.display='';$('#d-zh').textContent=p.promptZh}else zb.style.display='none';
@@ -552,7 +550,7 @@ function copyPrompt(){
   openDetailRefreshMeta(p);
 }
 function openDetailRefreshMeta(p){
-  $('#d-meta').textContent='No.'+pad3(noOf(p))+' · '+p.category+' · '+(p.type==='video'?'视频':'图片')+(p.model?' · '+p.model:'')+' · 已复制 '+effCopy(p)+' 次'+(isFav(p)?' · ★ 已收藏':'');
+  $('#d-meta').textContent='No.'+pad3(noOf(p))+' · '+p.category+' · '+(p.type==='video'?'视频':'图片')+(p.model?' · '+p.model:'')+' · 已复制 '+effCopy(p)+' 次';
 }
 var toastTimer=null;
 function toast(msg){
