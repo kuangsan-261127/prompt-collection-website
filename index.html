@@ -203,6 +203,7 @@ footer .fcats{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
   font-size:13.5px;cursor:pointer;color:var(--ink);box-shadow:2px 2px 0 rgba(63,58,58,.55);
 }
 .abtn.primary{background:linear-gradient(120deg,rgba(225,29,72,.35),rgba(139,92,246,.35),rgba(14,165,233,.35));font-weight:700}
+#d-fav.on{color:#e11d48;border-color:rgba(225,29,72,.55)}
 .navrow{display:flex;align-items:center;justify-content:space-between;margin:12px 0;font-size:13px}
 .navrow button{border:none;background:none;cursor:pointer;color:var(--rose);font-size:13.5px;padding:4px 6px}
 .navrow button:disabled{opacity:.3;cursor:default;color:var(--ink)}
@@ -345,7 +346,7 @@ pre{overflow-wrap:anywhere}
       </div>
       <div class="btnrow">
         <button class="abtn primary" id="d-copy" type="button">📋 复制提示词</button>
-        <button class="abtn" id="d-fav" type="button">★ 收藏</button>
+        <button class="abtn" id="d-fav" type="button" aria-label="收藏">★</button>
         <button class="abtn" id="d-again" type="button" style="display:none">🎲 再来一幅</button>
       </div>
       <div class="navrow">
@@ -412,6 +413,7 @@ function pad3(n){return String(n).padStart(3,'0')}
 function tagsOf(p){return String(p.tags||'').split(/[，,、;；\s]+/).filter(Boolean)}
 function effCopy(p){return (p.copyCount||0)+(copies[p.id]||0)}
 function isFav(p){return favs.has(p.id)}
+function syncDetailFav(p){var b=$('#d-fav');if(!b)return;var f=isFav(p);b.textContent='★';b.classList.toggle('on',f);b.setAttribute('aria-label',f?'取消收藏':'收藏')}
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function matches(p,st){
   if(st.cat!=='全部'&&p.category!==st.cat)return false;
@@ -532,7 +534,7 @@ function openDetail(id,rand){
   $('#d-prompt').textContent=p.prompt||'';
   var zb=$('#d-zh-box'); if(p.promptZh){zb.style.display='';$('#d-zh').textContent=p.promptZh}else zb.style.display='none';
   var nb=$('#d-neg-box'); if(p.negativePrompt){nb.style.display='';$('#d-neg').textContent=p.negativePrompt}else nb.style.display='none';
-  $('#d-fav').textContent=isFav(p)?'★ 已收藏':'☆ 收藏';
+  syncDetailFav(p);
   $('#d-again').style.display=fromRandom?'':'none';
   var idx=currentList.findIndex(function(x){return x.id===id});
   $('#d-count').textContent=(idx>=0?(idx+1)+' / '+currentList.length:'');
@@ -605,7 +607,7 @@ function toggleFav(id){
   if(favs.has(id)){favs.delete(id);toast('已取消收藏')}else{favs.add(id);toast('已收藏')}
   save('pg_favs',Array.from(favs));
   render();
-  if(curId===id){var p=byId[id];$('#d-fav').textContent=isFav(p)?'★ 已收藏':'☆ 收藏';openDetailRefreshMeta(p)}
+  if(curId===id){var p=byId[id];syncDetailFav(p);openDetailRefreshMeta(p)}
 }
 catbar.addEventListener('click',function(e){
   var b=e.target.closest('[data-cat]'); if(!b)return;
