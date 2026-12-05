@@ -256,6 +256,12 @@ pre{overflow-wrap:anywhere}
 .copied{background:linear-gradient(135deg,#f43f5e,#e11d48)!important;color:#fff!important;border-color:#e11d48!important}
 .empty p{margin:0 0 6px}
 .empty .clearbtn{margin-top:12px}
+
+/* round3 2026-12-05: press states / focus ring / reduced-motion scroll */
+.chip:active,.tagchip:active,.favbtn:active,.topbtn:active{transform:scale(.97)}
+.card:active{transform:scale(.99)}
+:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
@@ -544,7 +550,7 @@ function openDetail(id,rand){
   overlay.classList.add('open');
   document.body.style.overflow='hidden';
   setTimeout(function(){var cb=$('#d-close');if(cb)cb.focus()},60);
-  try{history.replaceState(null,'','#w-'+id)}catch(e){}
+  try{history.replaceState(null,'','#no-'+noOf(p))}catch(e){}
 }
 function closeDetail(){overlay.classList.remove('open');document.body.style.overflow='';curId=null;try{history.replaceState(null,'',' ')}catch(e){}if(lastTriggerId!=null){var el=content.querySelector('.card[data-id="'+lastTriggerId+'"]');lastTriggerId=null;if(el&&el.focus)el.focus({preventScroll:true})}}
 function stepDetail(d){
@@ -731,6 +737,8 @@ topbtn.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smoo
 render();
 var hm=/#w-(\d+)/.exec(location.hash||'');
 if(hm&&byId[parseInt(hm[1],10)]){currentList=filtered();openDetail(parseInt(hm[1],10),false)}
+var nm=/#no-(\d+)/.exec(location.hash||'');
+if(nm){var wantNo=parseInt(nm[1],10);for(var i2=0;i2<DATA.length;i2++){if(noOf(DATA[i2])===wantNo){currentList=filtered();openDetail(DATA[i2].id,false);break}}}
 })();
 </script>
 </body>
