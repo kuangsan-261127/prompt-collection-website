@@ -890,7 +890,7 @@ $('#recent-row').addEventListener('keydown',function(e){
   }
 });
 function toggleFav(id){
-  if(favs.has(id)){favs.delete(id);toast('已取消收藏')}else{favs.add(id);toast('已收藏')}
+  if(favs.has(id)){favs.delete(id)}else{favs.add(id)}
   save('pg_favs',Array.from(favs));
   /* update stars in place only: never re-sort the list under the user's finger */
   var p=byId[id],fav=favs.has(id);
