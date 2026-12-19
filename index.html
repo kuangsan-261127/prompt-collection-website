@@ -503,6 +503,7 @@ var NO = {}; DATA.slice().sort(function(a,b){return a.id-b.id}).forEach(function
 var byNo = {}; DATA.forEach(function(p){byNo[NO[p.id]]=p});
 function noOf(p){return NO[p.id]||0}
 function cover(p){return 'assets/'+p.coverAsset+'.webp'}
+function thumb(p){return 'assets/thumbs/'+p.coverAsset+'.webp'}
 function pad3(n){return String(n).padStart(3,'0')}
 function tagsOf(p){return String(p.tags||'').split(/[，,、;；\s]+/).filter(Boolean)}
 function effCopy(p){return (p.copyCount||0)+(copies[p.id]||0)}
@@ -594,7 +595,7 @@ function cardHTML(p,i){
   if(effCopy(p)>0)foot+='<span>已复制 '+effCopy(p)+' 次</span>';
   var ic=imgCount(p),fav=isFav(p);
   return '<article class="card" tabindex="0" role="button" data-id="'+p.id+'" aria-label="No.'+pad3(noOf(p))+' '+esc(p.title)+'，'+esc(p.category)+'">'
-    +'<div class="media"><img src="'+cover(p)+'" alt="'+esc(p.title)+'" fetchpriority="'+(i<4?'high':'low')+'">'
+    +'<div class="media"><img src="'+thumb(p)+'" onerror="this.onerror=null;this.src=\''+cover(p)+'\'" alt="'+esc(p.title)+'" fetchpriority="'+(i<4?'high':'low')+'">'
     +'<span class="no-badge"><span class="dot" style="background:'+catColor(p.category)+'"></span>No.'+pad3(noOf(p))+'</span>'
     +(p.type==='video'?'<span class="vid-badge">'+(p.videoUrl?'▶ 视频':'视频提示词')+'</span>':'')
     +(ic>1?'<span class="img-badge">'+ic+' 图</span>':'')
@@ -661,7 +662,7 @@ function renderRecent(){
   if(!items.length){box.style.display='none';return}
   box.style.display='';
   $('#recent-row').innerHTML=items.map(function(p){
-    return '<div class="rcard" tabindex="0" role="button" data-id="'+p.id+'" aria-label="No.'+pad3(noOf(p))+' '+esc(p.title)+'"><img src="'+cover(p)+'" alt="'+esc(p.title)+'" fetchpriority="low"><div class="rt">'+esc(p.title)+'</div></div>';
+    return '<div class="rcard" tabindex="0" role="button" data-id="'+p.id+'" aria-label="No.'+pad3(noOf(p))+' '+esc(p.title)+'"><img src="'+thumb(p)+'" onerror="this.onerror=null;this.src=\''+cover(p)+'\'" alt="'+esc(p.title)+'" fetchpriority="low"><div class="rt">'+esc(p.title)+'</div></div>';
   }).join('');
 }
 function emptyHTML(){
