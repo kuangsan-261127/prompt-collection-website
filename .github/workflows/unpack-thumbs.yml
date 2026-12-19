@@ -1,0 +1,23 @@
+name: unpack-thumbs
+on:
+  push:
+    branches: [main]
+    paths: ['thumbs-part*.zip']
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack thumbnails
+        run: |
+          mkdir -p assets/thumbs
+          for z in thumbs-part*.zip; do unzip -o "$z" -d assets/thumbs; done
+          rm -f thumbs-part*.zip
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add -A assets/thumbs
+          git add -u
+          git commit -m 'Add card thumbnails (assets/thumbs)'
+          git push
