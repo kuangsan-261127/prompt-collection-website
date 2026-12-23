@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>提示词图鉴</title>
 <meta name="description" content="AI 作品 + 完整提示词收藏：动漫二次元、人像写真、穿搭换装、风景场景、国风绘画、商品/物件设计、海报设计，提示词原文完整收录，可搜索、筛选、复制。">
@@ -761,7 +762,7 @@ function openDetail(id,opts){
   if(p.videoUrl){
     di.style.display='none'; db.style.display='none';
     dg.style.display='none'; dg.innerHTML='';
-    dv.poster=cover(p); dv.src=p.videoUrl; dv.style.display='block';
+    dv.referrerPolicy='no-referrer'; dv.poster=cover(p); dv.src=p.videoUrl; dv.style.display='block';
   }else if(p.images&&p.images.length>1){
     dv.style.display='none'; di.style.display='none'; db.style.display='none';
     dg.innerHTML=p.images.map(function(a,i){return '<figure><img src="assets/'+esc(a)+'.webp" onerror="this.onerror=null;this.src=window.__imgPh" alt="'+esc(p.title)+' '+(i+1)+'/'+p.images.length+'"><figcaption>'+(i+1)+' / '+p.images.length+'</figcaption></figure>'}).join('');
